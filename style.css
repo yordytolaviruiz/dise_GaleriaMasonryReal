@@ -1,0 +1,228 @@
+/* Reset básico: elimina márgenes por defecto del navegador */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* =========================================
+   1. DEFINICIÓN DE VARIABLES GLOBALES (:root)
+   ========================================= */
+:root {
+    /* Colores Primitivos: Definimos la paleta base */
+    --color-white: #ffffff;
+    --color-gray-50: #f9f9f9;
+    --color-gray-100: #e0e0e0;
+    --color-gray-500: #666666;
+    --color-gray-800: #333333;
+    --color-dark-bg: #121212;
+    --color-dark-card: #2d2d2d;
+    --color-blue: #0056b3;
+
+}
+
+/* ======================================================= */
+body {
+    background-color: var(--bg-body);
+    color: var(--text-primary); /* Aplicar color de texto */
+    font-family: sans-serif;
+    padding: 20px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* =======================================================
+   ESTILOS DEL INTERRUPTOR DE TEMA
+   ======================================================= */
+.theme-switch-wrapper {
+    display: flex;
+    align-items: center;
+    margin-bottom: 30px;
+    padding: 10px;
+    background-color: var(--bg-card);
+    border-radius: 8px;
+    box-shadow: 0 2px 4px var(--shadow-color);
+    width: fit-content;
+}
+
+.theme-switch-wrapper span {
+    margin-left: 10px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.theme-switch {
+    display: inline-block;
+    height: 34px;
+    position: relative;
+    width: 60px;
+}
+
+.theme-switch input {
+    display: none;
+}
+
+.slider {
+    background-color: var(--color-gray-500);
+    bottom: 0;
+    cursor: pointer;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+    transition: .4s;
+    border-radius: 34px;
+}
+
+.slider:before {
+    background-color: white;
+    bottom: 4px;
+    content: "";
+    height: 26px;
+    left: 4px;
+    position: absolute;
+    transition: .4s;
+    width: 26px;
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background-color: var(--btn-border);
+}
+
+input:checked + .slider:before {
+    transform: translateX(26px);
+}
+
+/* EL CONTENEDOR MAESTRO (GRID)*/
+.gallery-grid {
+    display: grid;
+    
+    /* 1. COLUMNAS AUTOMÁTICAS (Responsivo real)
+       - repeat(auto-fill, ...): "Crea tantas columnas como quepan en la pantalla".
+       - minmax(240px, 1fr): "Cada columna debe medir AL MENOS 240px. 
+         Si sobra espacio, estírate (1fr) para llenarlo".
+       Esto evita que tengas que usar @media queries para móviles. */
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+
+    /* 2. FILAS PEQUEÑAS (La clave del Masonry)
+       Creamos filas invisibles de 10px de alto. Esto nos da "resolución"
+       para decidir qué tan alta es cada tarjeta con precisión. */
+    grid-auto-rows: 10px;
+
+    /* 3. ALGORITMO INTELIGENTE (Dense)
+       Esto es lo que pedía la misión. Sin esto, si hay un hueco pequeño 
+       y sigue una tarjeta grande, queda un espacio vacío.
+       'dense' le dice al navegador: "Busca tarjetas pequeñas que vengan después 
+       y rellena los huecos vacíos de arriba". */
+    grid-auto-flow: dense;
+
+    gap: 15px; /* Espacio entre tarjetas */
+}
+
+/* LAS TARJETAS (Piezas del Tetris) */
+.card {
+    background: var(--bg-card);
+    color: var(--text-primary); /* Aplicar color de texto */
+    border-radius: 12px;
+    overflow: hidden; /* Corta la imagen si se sale de las esquinas redondeadas */
+    box-shadow: 0 4px 6px var(--shadow-color);
+    
+    /* Grid Spans: Por defecto, una tarjeta normal ocupa 26 filas de 10px 
+       (260px aprox de altura total + gaps) */
+    grid-row: span 26; 
+
+    /* Usamos Flexbox dentro para que la imagen ocupe lo que pueda */
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* VARIANTE: Tarjeta Alta */
+.card-tall {
+    grid-row: span 42; /* Ocupa 42 filas (más alta) */
+}
+
+/* VARIANTE: Tarjeta Ancha */
+.card-wide {
+    grid-column: span 2; /* Ocupa 2 columnas a lo ancho */
+    grid-row: span 26;
+}
+
+/* VARIANTE: Tarjeta Grande (Alta y Ancha) */
+.card-big {
+    grid-column: span 2;
+    grid-row: span 42;
+}
+
+/*  LAS IMÁGENES (Solución al problema visual) */
+figure {
+    margin: 0;
+    /* 'flex-grow: 1' obliga a la imagen a ocupar todo el espacio 
+       disponible en la tarjeta, empujando el texto hacia abajo */
+    flex-grow: 1; 
+    height: 100%; /* Asegura que tenga altura */
+}
+
+img {
+    width: 100%;
+    height: 100%;
+    
+    /* PROPIEDAD CLAVE: object-fit
+       - 'cover': Hace que la imagen actúe como un fondo. 
+       Se recorta si es necesario, pero NUNCA se deforma/estira.
+       Sin esto, tus imágenes se verían aplastadas. */
+    object-fit: cover;
+    display: block; /* Elimina un pequeño espacio blanco fantasma debajo de las img */
+}
+
+/* CONTENIDO DE LAS TARJETAS */
+.card-content {
+    padding: 15px;
+}
+
+.card-content h3 {
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    font-size: 1.2rem;
+}
+
+.card-content p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+/* Clases para texto adicional si las necesitas */
+.role {
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin: 5px 0;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+}
+
+.desc {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+}
+[data-theme="dark"] {
+    --bg-body: var(--color-dark-bg); 
+    --bg-card: var(--color-dark-card);
+    --shadow-color: rgba(0, 0, 0, 0.5);
+    --btn-border: #90caf9;
+    --btn-text: #90caf9;
+}
+
+/* Para gradiente en títulos */
+
+[data-theme="dark"] {
+    --bg-body: var(--color-dark-bg); 
+    --bg-card: var(--color-dark-card);
+    --text-primary: #11d718; /* Verde brillante */
+    --text-secondary: #81c784; /* Verde claro para texto secundario */
+    --shadow-color: rgba(0, 0, 0, 0.5);
+    --btn-border: #4caf50;
+    --btn-text: #4caf50;
+}
